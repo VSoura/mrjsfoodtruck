@@ -28,6 +28,7 @@
             hairline: '#D8D0C3',
             signal: '#F05018',
             'signal-text': '#B8370B',
+            'truck-blue': '#1F8AC0',
           },
           fontFamily: {
             display: ['Anton', '"Arial Narrow"', 'Impact', 'sans-serif'],
@@ -49,7 +50,21 @@
       --hairline: #D8D0C3;
       --signal: #F05018;
       --signal-text: #B8370B;
+      --truck-blue: #1F8AC0;
       --header-h: 62px;
+    }
+
+    .frozen-add:hover,
+    .frozen-add:active {
+      border-color: var(--truck-blue);
+      background-color: rgba(31, 138, 192, 0.12);
+      color: var(--ink);
+    }
+
+    .frozen-step:hover,
+    .frozen-step:active {
+      background-color: var(--truck-blue);
+      color: var(--paper);
     }
 
     html {
@@ -488,7 +503,7 @@
     </section>
 
     <!-- INFINITE MARQUEE TICKER (Solid Charcoal #141414) -->
-    <div class="marquee-wrap bg-ink text-paper border-y-2 border-ink py-2.5 sm:py-3 overflow-hidden select-none" aria-hidden="true">
+    <div class="marquee-wrap bg-ink text-paper border-t-2 border-ink border-b-[3px] border-b-truck-blue py-2.5 sm:py-3 overflow-hidden select-none" aria-hidden="true">
       <div class="marquee-track font-mono text-[12px] sm:text-[13px] font-bold uppercase tracking-[0.08em] whitespace-nowrap">
         <div class="marquee-group">
           <span>3RD AVE, DC BLOCK</span><span class="text-signal">·</span>
@@ -645,7 +660,7 @@
 
               <!-- Dashed Tear Strip -->
               <div class="px-4 sm:px-6 py-1.5 border-b border-dashed border-[#B5AA99] flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.08em] text-muted">
-                <span>TICKET #DC-BLK</span>
+                <span class="text-truck-blue font-semibold">TICKET #DC-BLK</span>
                 <span>COOKED TO ORDER</span>
               </div>
 
@@ -738,6 +753,12 @@
                           <input type="radio" name="pickup_time" value="9:30 PM" class="sr-only">
                           <span class="flex items-center justify-center min-h-[44px] px-3 border border-ink bg-paper font-mono text-[12px] font-semibold text-ink hover:bg-paper-alt transition-colors">
                             9:30 PM
+                          </span>
+                        </label>
+                        <label class="radio-tile cursor-pointer">
+                          <input type="radio" name="pickup_time" value="10:00 PM" class="sr-only">
+                          <span class="flex items-center justify-center min-h-[44px] px-3 border border-ink bg-paper font-mono text-[12px] font-semibold text-ink hover:bg-paper-alt transition-colors">
+                            10:00 PM
                           </span>
                         </label>
                       </div>
@@ -1186,13 +1207,15 @@
       updateKolkataClock();
       setInterval(updateKolkataClock, 60000);
 
-      // Quantity control HTML (inverted styling for orange spotlight band)
-      function renderQtyControl(itemId, qty, onSignal) {
+      // Quantity control HTML (inverted styling for orange spotlight band, blue accent for Frozen J's)
+      function renderQtyControl(itemId, qty, onSignal, isFrozen) {
         const name = escapeHtml(ITEM_MAP[itemId].name);
         if (qty <= 0) {
           const btnClass = onSignal
             ? 'shrink-0 min-h-[46px] min-w-[104px] px-4 border-2 border-ink bg-ink text-paper font-mono text-[13px] font-bold uppercase tracking-[0.04em] active:translate-x-[2px] active:translate-y-[2px] hover:bg-paper hover:text-ink transition-all whitespace-nowrap'
-            : 'shrink-0 min-h-[40px] min-w-[76px] px-3 border border-ink bg-transparent text-ink font-mono text-[12px] font-bold uppercase tracking-[0.04em] active:translate-x-[2px] active:translate-y-[2px] hover:bg-ink hover:text-paper transition-all whitespace-nowrap';
+            : isFrozen
+              ? 'frozen-add shrink-0 min-h-[40px] min-w-[76px] px-3 border border-ink bg-transparent text-ink font-mono text-[12px] font-bold uppercase tracking-[0.04em] active:translate-x-[2px] active:translate-y-[2px] transition-all whitespace-nowrap'
+              : 'shrink-0 min-h-[40px] min-w-[76px] px-3 border border-ink bg-transparent text-ink font-mono text-[12px] font-bold uppercase tracking-[0.04em] active:translate-x-[2px] active:translate-y-[2px] hover:bg-ink hover:text-paper transition-all whitespace-nowrap';
           return (
             '<button type="button" data-action="inc" data-id="' + escapeHtml(itemId) + '" ' +
             'aria-label="Add ' + name + '" class="' + btnClass + '">+ Add</button>'
@@ -1203,7 +1226,9 @@
           : 'shrink-0 inline-flex items-stretch border border-ink bg-ink text-paper min-h-[40px]';
         const stepClass = onSignal
           ? 'w-[40px] inline-flex items-center justify-center font-mono text-[18px] font-bold active:translate-y-[1px] hover:bg-ink hover:text-paper transition-colors'
-          : 'w-[36px] inline-flex items-center justify-center font-mono text-[16px] font-bold active:translate-y-[1px] hover:bg-signal hover:text-ink transition-colors';
+          : isFrozen
+            ? 'frozen-step w-[36px] inline-flex items-center justify-center font-mono text-[16px] font-bold active:translate-y-[1px] transition-colors'
+            : 'w-[36px] inline-flex items-center justify-center font-mono text-[16px] font-bold active:translate-y-[1px] hover:bg-signal hover:text-ink transition-colors';
         return (
           '<div class="' + wrapClass + '">' +
             '<button type="button" data-action="dec" data-id="' + escapeHtml(itemId) + '" aria-label="Remove one ' + name + '" class="' + stepClass + '">-</button>' +
@@ -1236,15 +1261,19 @@
             html += '      </div>';
             html += '      <div class="flex items-center justify-between md:justify-end gap-5 shrink-0 pt-3 md:pt-0 border-t-2 md:border-t-0 border-ink">';
             html += '        <span class="font-mono text-[28px] sm:text-[32px] font-bold text-ink">' + formatINR(item.price) + '</span>';
-            html += '        <div data-control-for="' + escapeHtml(item.id) + '" data-on-signal="true">' + renderQtyControl(item.id, cart[item.id] || 0, true) + '</div>';
+            html += '        <div data-control-for="' + escapeHtml(item.id) + '" data-on-signal="true">' + renderQtyControl(item.id, cart[item.id] || 0, true, false) + '</div>';
             html += '      </div>';
             html += '    </div>';
             html += '  </div>';
             html += '</div>';
           } else {
+            const isFrozen = cat.id === 'cat-frozen';
+            const headingCls = isFrozen
+              ? 'font-display text-[30px] sm:text-[38px] leading-none uppercase tracking-[0.01em] text-ink border-l-4 border-truck-blue pl-3'
+              : 'font-display text-[30px] sm:text-[38px] leading-none uppercase tracking-[0.01em] text-ink';
             html += '<div id="' + escapeHtml(cat.id) + '" class="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10' + (animate ? ' menu-enter' : '') + '">';
             html += '  <div class="flex items-baseline justify-between gap-4 pb-2.5 border-b-2 border-ink">';
-            html += '    <h3 class="font-display text-[30px] sm:text-[38px] leading-none uppercase tracking-[0.01em] text-ink">' + escapeHtml(cat.label) + '</h3>';
+            html += '    <h3 class="' + headingCls + '">' + escapeHtml(cat.label) + '</h3>';
             html += '    <span class="font-mono text-[11px] font-bold uppercase tracking-[0.06em] text-muted whitespace-nowrap shrink-0">' + cat.items.length + (cat.items.length === 1 ? ' item' : ' items') + '</span>';
             html += '  </div>';
             html += '  <ul class="grid grid-cols-1 md:grid-cols-2 md:gap-x-10">';
@@ -1256,7 +1285,7 @@
               html += '    </div>';
               html += '    <div class="flex flex-col items-end gap-2 shrink-0">';
               html += '      <span class="font-mono text-[15px] font-bold text-ink">' + formatINR(item.price) + '</span>';
-              html += '      <div data-control-for="' + escapeHtml(item.id) + '">' + renderQtyControl(item.id, cart[item.id] || 0, false) + '</div>';
+              html += '      <div data-control-for="' + escapeHtml(item.id) + '"' + (isFrozen ? ' data-on-frozen="true"' : '') + '>' + renderQtyControl(item.id, cart[item.id] || 0, false, isFrozen) + '</div>';
               html += '    </div>';
               html += '  </li>';
             });
@@ -1273,7 +1302,8 @@
         if (changedItemId) {
           document.querySelectorAll('[data-control-for="' + changedItemId + '"]').forEach((slot) => {
             const onSignal = slot.getAttribute('data-on-signal') === 'true';
-            slot.innerHTML = renderQtyControl(changedItemId, cart[changedItemId] || 0, onSignal);
+            const isFrozen = slot.getAttribute('data-on-frozen') === 'true';
+            slot.innerHTML = renderQtyControl(changedItemId, cart[changedItemId] || 0, onSignal, isFrozen);
             if (didIncrease) {
               flashElement(slot.querySelector('[data-qty-badge="' + changedItemId + '"]'));
             }
@@ -1282,7 +1312,8 @@
           Object.keys(ITEM_MAP).forEach((id) => {
             document.querySelectorAll('[data-control-for="' + id + '"]').forEach((slot) => {
               const onSignal = slot.getAttribute('data-on-signal') === 'true';
-              slot.innerHTML = renderQtyControl(id, cart[id] || 0, onSignal);
+              const isFrozen = slot.getAttribute('data-on-frozen') === 'true';
+              slot.innerHTML = renderQtyControl(id, cart[id] || 0, onSignal, isFrozen);
             });
           });
         }
